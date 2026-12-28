@@ -33,3 +33,12 @@ uv run quarto render genai/temperature/index.qmd
 ```
 
 Stop `quarto preview` before a final render: running both at once can save outdated results.
+
+## License
+
+© 2026 pdgarden
+
+- **Content** (text, figures, slides): [CC BY 4.0](LICENSE). You can reuse and adapt it, including commercially, as long as you give credit.
+- **Code** (including code blocks and interactive widgets): [MIT](LICENSE-CODE).
+
+Third-party libraries under `_freeze/site_libs/` keep their own licenses.

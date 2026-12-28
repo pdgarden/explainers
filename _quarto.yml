@@ -18,6 +18,10 @@ website:
     tools:
       - icon: github
         href: https://github.com/pdgarden/explainers
+  page-footer:
+    center: >-
+      Content: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ·
+      Code: [MIT](https://github.com/pdgarden/explainers/blob/main/LICENSE-CODE)
 
 format:
   html:
