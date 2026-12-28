@@ -6,3 +6,4 @@ __pycache__/
 .DS_Store
 **/*.quarto_ipynb
 # _freeze/ is committed on purpose: CI renders from it without running Python
+/tmp/
