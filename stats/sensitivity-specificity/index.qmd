@@ -1,0 +1,111 @@
+---
+title: How much can you trust a positive test?
+description: Why a positive result from a very accurate test can still be wrong, and what sensitivity, specificity and prevalence have to do with it.
+date: 2026-12-28
+categories: [statistics]
+jupyter: python3
+include-in-header:
+  text: |
+    <style>
+    /* Shrink the chart on narrow screens instead of cropping it */
+    .figure-img { max-width: 100%; height: auto; }
+    </style>
+---
+
+A disease affects 1% of people. A test for it catches every sick person, and wrongly flags only 1% of healthy people. You take the test and it comes back positive. How likely is it that you are sick?
+
+**About 50%.** Healthy people are so much more numerous that 1% of them is as many people as all the sick ones.
+
+Many people answer 99%. Overlooking how rare the disease is has a name: the **base rate fallacy**.
+
+## Try it
+
+Each dot is one person out of 1,000. Filled dots are sick, hollow dots are healthy, and orange dots test positive. Switch to the tree to see where each number comes from.
+
+{{< include _widget.qmd >}}
+
+Two things to try:
+
+- **Raise prevalence to 10%.** The test is the same, but now about 92% of positive results are correct.
+- **Go back to 1% and lower specificity to 90%.** False alarms take over: only about 9% of positive results are correct.
+
+## Two ways to be right
+
+- **Sensitivity** is the share of *sick* people who test positive. High sensitivity means few missed cases.
+- **Specificity** is the share of *healthy* people who test negative. High specificity means few false alarms.
+
+Both start from people whose health is already known. Someone holding a positive result has the opposite question: among people who *test positive*, how many are sick? The answer also depends on **prevalence**, the share of people who have the disease.
+
+## The formula
+
+With a sensitivity $Se$, a specificity $Sp$ and a prevalence $\pi$, the probability of being sick after a positive result is:
+
+$$
+P(\text{sick} \mid +) = \frac{Se \, \pi}{Se \, \pi + (1 - Sp)(1 - \pi)}
+$$
+
+The top counts the sick people who test positive. The bottom counts everyone who tests positive, false alarms included. This is Bayes' theorem. With the numbers above:
+
+$$
+\frac{1 \times 0.01}{1 \times 0.01 + 0.01 \times 0.99} = \frac{0.01}{0.0199} \approx 50.3\%
+$$
+
+## It depends on who you test
+
+```{python}
+#| label: fig-prevalence
+#| fig-cap: "Share of positive results that are correct, for a test that catches every sick person. Prevalence is on a log scale."
+#| fig-alt: "Line chart of the share of correct positive results against prevalence, for specificities of 90%, 99% and 99.9%. All three lines rise with prevalence. At 1% prevalence, the 99% specificity line is at about 50%."
+import matplotlib.pyplot as plt
+import numpy as np
+
+plt.style.use("../../theme/explainers.mplstyle")
+
+ACCENT, INK_SOFT = "#c4582b", "#6f6152"
+
+
+def share_correct(prevalence, specificity, sensitivity=1.0):
+    true_pos = sensitivity * prevalence
+    false_pos = (1 - specificity) * (1 - prevalence)
+    return true_pos / (true_pos + false_pos)
+
+
+prevalence = np.geomspace(0.001, 0.5, 200)
+
+fig, ax = plt.subplots(figsize=(8, 3.8))
+# Each label sits on its line, at a prevalence where the lines are far apart
+for specificity, label_at in [(0.999, 0.004), (0.99, 0.0045), (0.9, 0.025)]:
+    main = specificity == 0.99
+    color = ACCENT if main else INK_SOFT
+    ax.plot(prevalence, share_correct(prevalence, specificity),
+            color=color, linewidth=2.5 if main else 1.5)
+    ax.annotate(f"{specificity:.1%}".replace(".0%", "%") + " specificity",
+                (label_at, share_correct(label_at, specificity)),
+                xytext=(-8, 4), textcoords="offset points",
+                ha="right", color=color, fontsize=9)
+
+ax.plot(0.01, share_correct(0.01, 0.99), "o", color=ACCENT, markersize=8)
+ax.annotate("Our example:\n1% prevalence, about 50%", (0.01, share_correct(0.01, 0.99)),
+            xytext=(12, -14), textcoords="offset points", fontsize=9)
+
+ax.set_xscale("log")
+ticks = [0.001, 0.01, 0.1, 0.5]
+ax.set_xticks(ticks, [f"{t:.1%}".replace(".0%", "%") for t in ticks])
+ax.minorticks_off()
+ax.set_yticks([0, 0.5, 1], ["0%", "50%", "100%"])
+ax.set_ylim(0, 1.03)
+ax.set_xlabel("Prevalence")
+ax.set_title("Positive results that are correct")
+fig.tight_layout()
+plt.show()
+```
+
+The rarer the disease, the more specific a test must be before a positive result means much. This is one reason to screen people at higher risk rather than everyone.
+
+## About the numbers
+
+The disease and the test are made up, and real tests rarely catch every case. The example assumes people are tested at random: someone tested because of symptoms starts with a higher chance of being sick.
+
+Dots are rounded to whole people: the example gives 9.9 false alarms, drawn as 10. The percentage uses the exact rates, so it can differ slightly from the dots.
+
+[Open the slide version](slides.qmd)

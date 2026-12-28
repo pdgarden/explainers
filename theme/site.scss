@@ -33,6 +33,21 @@ $input-bg: #fffdf9;
   --chart-line: #{$line};
 }
 
+// The date only sorts the home page: the content does not age
+#title-block-header.quarto-title-block.default .quarto-title-meta { display: none; }
+// Without a date, the home page cards would keep an empty column on the left
+div.quarto-post .metadata { display: none; }
+
+// The description reads as a subtitle, set apart from the article's opening
+#title-block-header.quarto-title-block.default .description {
+  margin-top: 0.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid $line;
+  color: $ink-soft;
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+
 .navbar-title { font-family: $headings-font-family; font-weight: 600; }
 input[type="range"] { accent-color: $accent; }
 input[type="number"] {
