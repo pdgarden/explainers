@@ -1,0 +1,30 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+    - "*/*/*.qmd"
+
+website:
+  title: Explainers
+  description: Visual and interactive material to understand (and explain) gen AI, ML, statistics, and the numbers behind them.
+  site-url: https://pdgarden.github.io/explainers
+  repo-url: https://github.com/pdgarden/explainers
+  repo-actions: [source]
+  navbar:
+    left:
+      - text: Home
+        href: index.qmd
+    tools:
+      - icon: github
+        href: https://github.com/pdgarden/explainers
+
+format:
+  html:
+    theme: [cosmo, theme/site.scss]
+    toc: true
+    code-fold: true
+    code-summary: Show the code
+
+execute:
+  freeze: auto

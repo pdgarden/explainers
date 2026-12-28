@@ -1,0 +1,31 @@
+---
+title: What does "temperature" do in an LLM?
+format:
+  revealjs:
+    theme: [simple, ../../theme/slides.scss]
+    slide-number: true
+---
+
+## An LLM picks one token at a time
+
+1. Score every possible next token
+2. Turn the scores into probabilities
+3. Draw one, then repeat
+
+**Temperature** acts on step 2.
+
+## Try it
+
+::: {.widget}
+{{< include _widget.qmd >}}
+:::
+
+## What to remember
+
+- **Low:** predictable, repeatable
+- **High:** varied, more surprising
+- **Neither** makes the model more truthful
+
+::: {.notes}
+If the top choice is wrong, a low temperature makes the model wrong consistently.
+:::

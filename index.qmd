@@ -1,0 +1,12 @@
+---
+title: Explainers
+toc: false
+listing:
+  contents: "*/*/index.qmd"
+  type: default
+  sort: "date desc"
+  categories: true
+  fields: [title, description, categories, date]
+---
+
+Visual and interactive material to understand (and explain) gen AI, ML, statistics, and the numbers behind them.

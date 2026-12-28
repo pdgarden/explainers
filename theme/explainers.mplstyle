@@ -1,0 +1,15 @@
+# Matplotlib style matching site.scss
+figure.facecolor: fbf6ee
+axes.facecolor: fbf6ee
+savefig.facecolor: fbf6ee
+text.color: 33291f
+axes.labelcolor: 6f6152
+axes.edgecolor: e2d5c1
+axes.titlecolor: 33291f
+axes.titlelocation: left
+axes.titlesize: 11
+axes.spines.top: False
+axes.spines.right: False
+xtick.color: 6f6152
+ytick.color: 6f6152
+axes.prop_cycle: cycler('color', ['c4582b'])

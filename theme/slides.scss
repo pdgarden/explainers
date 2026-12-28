@@ -1,0 +1,38 @@
+/*-- scss:defaults --*/
+// Same colours as site.scss
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap");
+
+$paper: #fbf6ee;
+$line: #e2d5c1;
+$ink: #33291f;
+$ink-soft: #6f6152;
+$accent: #c4582b;
+$accent-text: #a3431b;
+
+$body-bg: $paper;
+$body-color: $ink;
+$link-color: $accent-text;
+$presentation-heading-font: Fraunces, Georgia, serif;
+$presentation-heading-color: $ink;
+$presentation-heading-font-weight: 600;
+
+/*-- scss:rules --*/
+:root {
+  --chart-accent: #{$accent};
+  --chart-ink: #{$ink};
+  --chart-ink-soft: #{$ink-soft};
+  --chart-line: #{$line};
+}
+
+.reveal .progress { color: $accent; }
+.reveal input[type="range"] { accent-color: $accent; }
+.reveal input[type="number"] {
+  color: $ink;
+  background: #fffdf9;
+  border: 1px solid $line;
+  border-radius: 4px;
+}
+
+// Wrap interactive charts in ::: {.widget} so they fit a slide
+.reveal .widget { font-size: 0.5em; }
+.reveal .widget svg { width: 100%; max-width: none; height: auto; }
