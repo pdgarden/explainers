@@ -1,0 +1,106 @@
+```{ojs}
+//| echo: false
+viewof prevalence = Inputs.range([0.5, 50], {value: 1, step: 0.5, label: "Prevalence (%)"})
+viewof sensitivity = Inputs.range([50, 100], {value: 100, step: 0.1, label: "Sensitivity (%)"})
+viewof specificity = Inputs.range([50, 100], {value: 99, step: 0.1, label: "Specificity (%)"})
+```
+
+```{ojs}
+//| echo: false
+viewof chartView = Inputs.radio(["Dots", "Tree"], {value: "Dots", label: "View"})
+```
+
+```{ojs}
+//| echo: false
+screening = {
+  const total = 1000;
+  const sick = Math.round(total * prevalence / 100);
+  const healthy = total - sick;
+  const truePos = Math.round(sick * sensitivity / 100);
+  const falsePos = Math.round(healthy * (100 - specificity) / 100);
+
+  // The share uses the exact rates, not the counts rounded to whole people
+  const exactTruePos = prevalence * sensitivity;
+  const exactFalsePos = (100 - prevalence) * (100 - specificity);
+
+  // Both groups that test positive are next to each other in the grid
+  const groups = [
+    {name: "Sick, tests negative (missed)", count: sick - truePos, fill: "var(--chart-ink)", stroke: "var(--chart-ink)"},
+    {name: "Sick, tests positive", count: truePos, fill: "var(--chart-accent)", stroke: "var(--chart-accent)"},
+    {name: "Healthy, tests positive (false alarm)", count: falsePos, fill: "transparent", stroke: "var(--chart-accent)"},
+    {name: "Healthy, tests negative", count: healthy - falsePos, fill: "transparent", stroke: "var(--chart-line)"}
+  ];
+  const people = groups
+    .flatMap(g => Array.from({length: g.count}, () => g))
+    .map((g, i) => ({...g, column: i % 50, row: Math.floor(i / 50)}));
+
+  return {sick, healthy, truePos, positives: truePos + falsePos, groups, people,
+    share: exactTruePos / (exactTruePos + exactFalsePos)};
+}
+```
+
+```{ojs}
+//| echo: false
+html`<p><strong>${screening.positives} of 1,000 people test positive, and ${screening.truePos} of them ${screening.truePos === 1 ? "is" : "are"} sick.</strong>
+About <strong>${(100 * screening.share).toFixed(0)}%</strong> of positive results are correct.</p>`
+```
+
+```{ojs}
+//| echo: false
+chartView === "Tree" ? html`` : html`<div style="display: flex; flex-wrap: wrap; gap: 0.2em 1.4em; margin-bottom: 0.5em;">${screening.groups.map(g =>
+  html`<span><span style="display: inline-block; width: 0.75em; height: 0.75em; margin-right: 0.4em; border-radius: 50%; border: 2px solid ${g.stroke}; background: ${g.fill};"></span>${g.name}: <strong>${g.count}</strong></span>`
+)}</div>`
+```
+
+```{ojs}
+//| echo: false
+chartView === "Tree" ? countTree(screening) : Plot.plot({
+  ariaLabel: `Grid of 1,000 people. ${screening.groups.map(g => `${g.name}: ${g.count}`).join(". ")}.`,
+  width: 640,
+  height: 260,
+  margin: 8,
+  x: {domain: [0, 49], axis: null},
+  y: {domain: [19, 0], axis: null},
+  marks: [
+    Plot.dot(screening.people, {x: "column", y: "row", r: 4, strokeWidth: 1.5,
+      fill: d => d.fill, stroke: d => d.stroke, title: d => d.name, tip: true})
+  ],
+  color: {type: "identity"}
+})
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+function countTree({sick, healthy, truePos, positives, groups}) {
+  const [missed, caught, falseAlarm, cleared] = groups;
+
+  const box = (x, y, width, count, label, {fill = "transparent", stroke = "var(--chart-ink-soft)", ink = "var(--chart-ink)"} = {}) => svg`<g text-anchor="middle" fill=${ink}>
+    <rect x=${x - width / 2} y=${y} width=${width} height="56" rx="6" fill=${fill} stroke=${stroke} stroke-width="2"></rect>
+    <text x=${x} y=${y + 26} font-size="23" font-weight="600">${count.toLocaleString("en-US")}</text>
+    <text x=${x} y=${y + 46} font-size="16">${label}</text>
+  </g>`;
+  const leaf = (x, group, label, ink) => box(x, 182, 122, group.count, label, {fill: group.fill, stroke: group.stroke, ink});
+  const link = (x1, y1, x2, positive) => svg`<path d="M${x1} ${y1}C${x1} ${y1 + 17} ${x2} ${y1 + 17} ${x2} ${y1 + 34}"
+    fill="none" stroke=${positive ? "var(--chart-accent)" : "var(--chart-line)"} stroke-width="2"></path>`;
+
+  return svg`<svg viewBox="0 0 520 332" role="img" style="display: block; width: 100%; max-width: 600px; height: auto;"
+    aria-label="Tree of 1,000 people. ${sick} are sick: ${caught.count} test positive, ${missed.count} test negative. ${healthy} are healthy: ${falseAlarm.count} test positive, ${cleared.count} test negative. In total, ${truePos} of ${positives} positive results are correct.">
+    ${link(260, 58, 130)}${link(260, 58, 390)}
+    ${link(130, 148, 65)}${link(130, 148, 195, true)}
+    ${link(390, 148, 325, true)}${link(390, 148, 455)}
+    ${link(195, 238, 260, true)}${link(325, 238, 260, true)}
+    ${box(260, 2, 122, 1000, "people")}
+    ${box(130, 92, 122, sick, "sick")}
+    ${box(390, 92, 122, healthy, "healthy")}
+    ${leaf(65, missed, "test negative", "white")}
+    ${leaf(195, caught, "test positive", "white")}
+    ${leaf(325, falseAlarm, "test positive")}
+    ${leaf(455, cleared, "test negative")}
+    <g text-anchor="middle" fill="var(--chart-ink)">
+      <text x="260" y="298" font-size="23" font-weight="600">${truePos} of ${positives}</text>
+      <text x="260" y="320" font-size="16">positive results are correct</text>
+    </g>
+  </svg>`;
+}
+```

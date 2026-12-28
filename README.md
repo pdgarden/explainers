@@ -19,7 +19,7 @@ Colours and fonts live in `theme/`: `site.scss` for pages, `slides.scss` for sli
 
 ## Add an explainer
 
-1. Create `<topic>/<name>/index.qmd`, for example `stats/p-values/index.qmd`, with a `title`, `description`, `date` and `categories`. It then appears on the home page.
+1. Create `<topic>/<name>/index.qmd`, for example `stats/p-values/index.qmd`, with a `title`, `description`, `date` and `categories`. It then appears on the home page. The `date` is only used to sort that page, newest first; it is not displayed.
 2. Optionally add a `slides.qmd` next to it using the header of `genai/temperature/slides.qmd`, which loads the slide theme.
 3. For estimates, list the sources and assumptions on the page.
 4. Run `uv run quarto render` and commit the changes, **including `_freeze/`**.

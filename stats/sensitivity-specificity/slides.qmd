@@ -1,0 +1,48 @@
+---
+title: How much can you trust a positive test?
+format:
+  revealjs:
+    theme: [simple, ../../theme/slides.scss]
+    slide-number: true
+    include-in-header:
+      text: |
+        <style>
+        /* Three sliders and a grid: sliders in one row so everything fits */
+        .reveal .widget .cell:has(form) { display: flex; gap: 1.5em; }
+        .reveal .widget .cell:has(form) > :has(form) { flex: 1; min-width: 0; }
+        .reveal .widget form { --label-width: 6.5em; width: 100%; }
+        .reveal .widget form label { white-space: nowrap; }
+        .reveal .widget form input[type="number"] { flex: none; width: 4em; }
+        .reveal .widget p { margin: 0.5em 0; }
+        </style>
+---
+
+## You test positive. Are you sick?
+
+- 1% of people have the disease
+- The test catches **every** sick person (sensitivity: 100%)
+- It wrongly flags **1%** of healthy people (specificity: 99%)
+
+::: {.notes}
+Let the audience guess before moving on. Many people answer 99%.
+:::
+
+## Try it
+
+::: {.widget}
+{{< include _widget.qmd >}}
+:::
+
+::: {.notes}
+Out of 1,000 people, 10 are sick and all test positive. 1% of the 990 healthy people is 9.9 false alarms, drawn as 10 dots. So about half of the positive results are correct.
+:::
+
+## What to remember
+
+- **Rare disease:** false alarms can match or outnumber real cases
+- **Sensitivity and specificity** describe the test, not your result
+- **Always ask** how common the condition is among the people tested
+
+::: {.notes}
+The test is still useful: a positive result moves the chance of being sick from 1% to about 50%.
+:::
