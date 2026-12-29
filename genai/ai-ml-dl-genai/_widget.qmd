@@ -1,0 +1,104 @@
+```{ojs}
+//| echo: false
+viewof slope = Inputs.range([0.5, 4], {value: 3, step: 0.1, label: "Tilt the line — slope (m)"})
+```
+
+```{ojs}
+//| echo: false
+viewof intercept = Inputs.range([-12, 8], {value: -9, step: 0.5, label: "Shift the line — intercept (b)"})
+```
+
+```{ojs}
+//| echo: false
+animals = [
+  // Two overlapping diagonal bands: cats are pointier and lighter,
+  // dogs floppier and heavier, with a genuinely ambiguous animal
+  // (a pointy-eared, light dog) that no line sorts correctly
+  // without sacrificing others. Best possible: 23 of 24.
+  ...[[4, 4], [5, 3.5], [5.5, 6], [6, 5], [6.5, 7.5], [7, 6],
+      [7.5, 8.5], [8, 7], [8.5, 9], [9, 8], [4.5, 6.5], [6, 8.5]]
+    .map(([pointiness, weight]) => ({pointiness, weight, kind: "Cat"})),
+  ...[[3, 10], [3.5, 12], [4, 9], [4.5, 13], [5, 11], [5.5, 14],
+      [6, 12], [6.5, 15], [7, 9], [7.5, 16], [8, 12], [5, 9.5]]
+    .map(([pointiness, weight]) => ({pointiness, weight, kind: "Dog"}))
+]
+```
+
+```{ojs}
+//| echo: false
+score = animals.map(d => ({
+  ...d,
+  predicted: d.weight < slope * d.pointiness + intercept ? "Cat" : "Dog"
+}))
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  ariaLabel: "Scatter plot of ear pointiness against weight for 12 cats and 12 dogs, with a movable diagonal boundary line. Cats cluster at pointy ears and low weight; dogs are heavier with floppier ears.",
+  width: 640,
+  height: 340,
+  marginLeft: 55,
+  style: {fontSize: "14px", color: "var(--chart-ink-soft)"},
+  x: {domain: [0, 10], label: "Ear pointiness →  (a clue a human picked)"},
+  y: {domain: [0, 18], label: "Weight (kg) ↑"},
+  marks: [
+    Plot.line([[0, intercept], [10, slope * 10 + intercept]],
+      {stroke: "#c4582b", strokeWidth: 2.5, strokeDasharray: "6 4", clip: true}),
+    Plot.dot(score, {x: "pointiness", y: "weight", r: 6,
+      fill: d => d.kind === "Cat" ? "#5f7d4f" : "#b9a888",
+      stroke: d => d.predicted === d.kind ? "transparent" : "#a3431b",
+      strokeWidth: 2.5,
+      title: d => `${d.kind}${d.predicted === d.kind ? "" : " — sorted wrong"}`,
+      tip: true}),
+    Plot.text([{x: 8.6, y: 3.4, t: "CAT side"}, {x: 3.1, y: 16.4, t: "DOG side"}],
+      {x: "x", y: "y", text: "t", fill: "var(--chart-ink-soft)", fontSize: 12, fontWeight: 600})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+html`<p style="margin-bottom:0">The whole model is one line and its two numbers:</p>`
+```
+
+```{ojs}
+//| echo: false
+tex.block`\mathrm{weight} = \mathbf{${slope.toFixed(1)}} \times \mathrm{pointiness} ${intercept >= 0 ? "+" : "-"} \mathbf{${Math.abs(intercept).toFixed(1)}}`
+```
+
+```{ojs}
+//| echo: false
+html`<p>Below the line: cat. Above it: dog. <strong>${score.filter(d => d.predicted === d.kind).length}
+of ${score.length} animals sorted correctly.</strong>
+Move the sliders to do better. Shifting the line trades cat errors against dog errors — can you beat 20?</p>`
+```
+
+```{ojs}
+//| echo: false
+viewof learnClicks = Inputs.button("Let the machine learn →", {reduce: () => {
+  // The "learning": try many (slope, intercept) pairs, keep the pair
+  // with the fewest mistakes. A real algorithm searches smarter, but
+  // the idea — adjust the numbers until the errors stop shrinking —
+  // is this.
+  let best = {errors: Infinity, m: slope, b: intercept};
+  for (let m = 0.5; m <= 4; m += 0.1) {
+    for (let b = -12; b <= 8; b += 0.5) {
+      const errors = animals.filter(d =>
+        (d.weight < m * d.pointiness + b ? "Cat" : "Dog") !== d.kind).length;
+      if (errors < best.errors) best = {errors, m, b};
+    }
+  }
+  const sliders = document.querySelectorAll('input[type="range"]');
+  sliders[0].value = best.m;
+  sliders[1].value = best.b;
+  sliders[0].dispatchEvent(new Event("input", {bubbles: true}));
+  sliders[1].dispatchEvent(new Event("input", {bubbles: true}));
+}})
+```
+
+```{ojs}
+//| echo: false
+html`<p style="color:var(--fld-soft)">It tries many (slope, intercept) pairs and keeps the
+pair with the fewest mistakes. That search <em>is</em> the learning.</p>`
+```

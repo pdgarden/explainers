@@ -1,0 +1,429 @@
+---
+title: "AI, machine learning, deep learning, generative AI: what's actually different?"
+description: "From hand-written rules to chatbots: a visual tour of the AI fields"
+date: 2026-12-29
+categories: [gen AI, ml]
+include-in-header:
+  text: |
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <style>
+    /* Colour code used in every diagram on this page */
+    :root {
+      --fld-ai: #b7791f;   --fld-ai-bg: #f3e9da;
+      --fld-ml: #5f7d4f;   --fld-ml-bg: #e7eeda;
+      --fld-dl: #2f6f7e;   --fld-dl-bg: #ddebee;
+      --fld-gen: #c4582b;  --fld-gen-bg: #f8e0d2;
+      --fld-card: #fffdf9; --fld-line: #e2d5c1; --fld-soft: #6f6152;
+    }
+    .fld-grid { display: grid; gap: 1rem; margin: 1.25rem 0; }
+    .fld-grid-3 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .fld-grid-2 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .fld-card {
+      background: var(--fld-card); border: 1px solid var(--fld-line);
+      border-top: 6px solid var(--fld-line); border-radius: 10px; padding: 1rem;
+    }
+    .fld-card p { margin-bottom: 0.5rem; }
+    .fld-card .fld-when { color: var(--fld-soft); font-size: 0.85rem;
+      text-transform: uppercase; letter-spacing: 0.06em; }
+    .fld-ai  { border-top-color: var(--fld-ai); }
+    .fld-ml  { border-top-color: var(--fld-ml); }
+    .fld-dl  { border-top-color: var(--fld-dl); }
+    .fld-gen { border-top-color: var(--fld-gen); }
+    .fld-chip { display: inline-block; padding: 0.1em 0.6em; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 600; color: #33291f; }
+    .fld-chip-ai  { background: var(--fld-ai-bg);  box-shadow: inset 0 0 0 1.5px var(--fld-ai); }
+    .fld-chip-ml  { background: var(--fld-ml-bg);  box-shadow: inset 0 0 0 1.5px var(--fld-ml); }
+    .fld-chip-dl  { background: var(--fld-dl-bg);  box-shadow: inset 0 0 0 1.5px var(--fld-dl); }
+    .fld-chip-gen { background: var(--fld-gen-bg); box-shadow: inset 0 0 0 1.5px var(--fld-gen); }
+    .fld-reveal-btn {
+      background: none; border: 1.5px solid var(--fld-line); border-radius: 999px;
+      padding: 0.3em 0.9em; font: inherit; font-size: 0.9rem; cursor: pointer; color: #a3431b;
+    }
+    .fld-reveal-btn:hover { border-color: #c4582b; }
+    .fld-answer { margin-top: 0.6rem; }
+    .fld-answer[hidden] { display: none; }
+
+    /* The nested map */
+    .fld-map { position: relative; height: 360px; margin: 1.25rem 0 0.75rem; }
+    .fld-ring { position: absolute; border-radius: 16px; cursor: pointer;
+      border: 2px solid; transition: box-shadow 0.15s ease; }
+    .fld-ring .fld-ring-label { position: absolute; top: 0.45rem; left: 0.8rem;
+      font-weight: 700; font-size: 0.95rem; }
+    .fld-ring .fld-ring-eg { position: absolute; top: 1.75rem; left: 0.8rem;
+      font-size: 0.82rem; color: var(--fld-soft); max-width: 45%; }
+    .fld-ring-ai  { inset: 0; background: var(--fld-ai-bg); border-color: var(--fld-ai); }
+    .fld-ring-ml  { inset: 64px 12px 12px 64px; background: var(--fld-ml-bg); border-color: var(--fld-ml); }
+    .fld-ring-dl  { inset: 128px 24px 24px 128px; background: var(--fld-dl-bg); border-color: var(--fld-dl); }
+    .fld-ring-gen { inset: 196px 36px 36px 196px; background: var(--fld-gen-bg);
+      border-color: var(--fld-gen); border-style: dashed; }
+    .fld-ring.fld-active { box-shadow: 0 0 0 3px #33291f33, inset 0 0 0 2px #33291f; }
+    @media (max-width: 560px) {
+      .fld-map { height: 330px; }
+      .fld-ring-ml  { inset: 58px 8px 8px 40px; }
+      .fld-ring-dl  { inset: 116px 16px 16px 80px; }
+      .fld-ring-gen { inset: 178px 24px 24px 120px; }
+      .fld-ring .fld-ring-eg { display: none; }
+    }
+    .fld-map-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .fld-map-btns button { font: inherit; font-size: 0.92rem; cursor: pointer;
+      border-radius: 999px; padding: 0.3em 0.9em; background: var(--fld-card);
+      border: 1.5px solid var(--fld-line); }
+    .fld-map-btns button[aria-pressed="true"] { border-color: #33291f; font-weight: 700; }
+    .fld-map-caption { background: var(--fld-card); border: 1px solid var(--fld-line);
+      border-radius: 10px; padding: 0.9rem 1rem; min-height: 4.2em; }
+
+    /* Cat panels, layers, timeline, cheat-sheet */
+    .fld-cat { text-align: center; margin: 0.4rem 0; }
+    .fld-rules { text-align: left; display: inline-block; margin: 0.4rem 0; }
+    .fld-layers { display: flex; align-items: center; gap: 0.35rem;
+      justify-content: center; flex-wrap: wrap; margin: 0.8rem 0; }
+    .fld-layer { border-radius: 8px; padding: 0.55rem 0.5rem; font-size: 0.82rem;
+      font-weight: 600; text-align: center; min-width: 58px; }
+    .fld-arrow { color: var(--fld-soft); font-weight: 700; }
+    .fld-scroll { overflow-x: auto; margin: 1.25rem 0; }
+    table.fld-table { border-collapse: collapse; width: 100%; min-width: 620px;
+      background: var(--fld-card); font-size: 0.95rem; }
+    .fld-table th, .fld-table td { border: 1px solid var(--fld-line);
+      padding: 0.6rem 0.7rem; text-align: left; vertical-align: top; }
+    .fld-table th.fld-th-ai  { background: var(--fld-ai-bg); }
+    .fld-table th.fld-th-ml  { background: var(--fld-ml-bg); }
+    .fld-table th.fld-th-dl  { background: var(--fld-dl-bg); }
+    .fld-table th.fld-th-gen { background: var(--fld-gen-bg); }
+    .fld-table td:first-child { font-weight: 600; white-space: nowrap; }
+    .fld-dots { letter-spacing: 0.15em; }
+    .fld-timeline { display: grid; gap: 0; margin: 1.25rem 0;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+    .fld-event { border-top: 4px solid var(--fld-line); padding: 0.7rem 0.8rem 0.2rem 0; }
+    .fld-event .fld-year { font-family: Fraunces, Georgia, serif; font-size: 1.5rem; font-weight: 600; }
+    .fld-event p { font-size: 0.92rem; }
+
+    /* Algorithm visuals: flowchart, tree, MLP, token generation */
+    .fld-svg { width: 100%; height: auto; display: block; margin: 0.5rem 0; }
+    .fld-flow { text-align: center; margin: 0.6rem 0; }
+    .fld-flow-box { display: inline-block; background: var(--fld-card);
+      border: 1.5px solid var(--fld-ai); border-radius: 8px;
+      padding: 0.3rem 0.7rem; font-weight: 600; font-size: 0.92rem; }
+    .fld-flow-box.fld-flow-verdict { background: var(--fld-ai-bg); }
+    .fld-flow-arrow { color: var(--fld-soft); font-size: 0.85rem; margin: 0.15rem 0; }
+    .fld-prompt { background: var(--fld-card); border: 1px solid var(--fld-line);
+      border-radius: 10px; padding: 0.6rem 0.8rem; margin: 0.6rem 0; font-size: 0.95rem; }
+    .fld-prompt .fld-prompt-label { color: var(--fld-soft); font-size: 0.8rem;
+      text-transform: uppercase; letter-spacing: 0.06em; display: block; }
+    .fld-tokens { min-height: 2.4em; margin: 0.5rem 0; }
+    .fld-token { display: inline-block; background: var(--fld-gen-bg);
+      box-shadow: inset 0 0 0 1.5px var(--fld-gen); border-radius: 6px;
+      padding: 0.1em 0.45em; margin: 0 0.15em 0.3em 0; font-weight: 600; }
+    .fld-cands { margin: 0.5rem 0; font-size: 0.88rem; }
+    .fld-cand { display: flex; align-items: center; gap: 0.5rem; margin: 0.2rem 0; }
+    .fld-cand-name { min-width: 3.2em; text-align: right; font-weight: 600; }
+    .fld-cand-bar { height: 0.85em; background: var(--fld-gen); border-radius: 3px; }
+    .fld-cand-pct { color: var(--fld-soft); }
+    .fld-legend { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+    .observablehq svg { max-width: 100%; height: auto; }
+    /* The equation above the plot is the readout for the sliders,
+       so their number boxes would only repeat it */
+    .observablehq form input[type="number"] { display: none; }
+    /* The "Let the machine learn" button (an Observable Inputs.button) */
+    .observablehq button {
+      background: var(--fld-gen); color: #fff; border: none;
+      border-radius: 999px; padding: 0.6rem 1.4rem; font: inherit;
+      font-weight: 700; font-size: 1rem; cursor: pointer;
+      box-shadow: 0 2px 6px #c4582b55; transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .observablehq button:hover { background: #a3431b; }
+    .observablehq button:active { transform: scale(0.97); }
+    </style>
+---
+
+Three moments from one morning. A spam email disappears before you see it. Your phone unlocks when it sees your face. A chatbot drafts your reply. All three get called "AI" — but they are not the same kind of thing. Tap each card to guess which is which.
+
+```{=html}
+<div class="fld-grid fld-grid-3">
+  <div class="fld-card fld-ml">
+    <p class="fld-when">7:02 · Inbox</p>
+    <p><strong>The spam filter</strong> quietly bins an email about a lottery you never entered.</p>
+    <button class="fld-reveal-btn" data-reveal aria-expanded="false">Which kind?</button>
+    <p class="fld-answer" hidden><span class="fld-chip fld-chip-ml">Machine learning</span><br>
+    It learned from millions of emails people marked as spam. (Modern filters often use deep learning too.)</p>
+  </div>
+  <div class="fld-card fld-dl">
+    <p class="fld-when">7:05 · Phone</p>
+    <p><strong>Face unlock</strong> recognises you, half asleep, in bad light.</p>
+    <button class="fld-reveal-btn" data-reveal aria-expanded="false">Which kind?</button>
+    <p class="fld-answer" hidden><span class="fld-chip fld-chip-dl">Deep learning</span><br>
+    A large neural network learned what faces look like from enormous numbers of images.</p>
+  </div>
+  <div class="fld-card fld-gen">
+    <p class="fld-when">7:10 · Chatbot</p>
+    <p><strong>The chatbot</strong> writes a polite reply you only have to tweak.</p>
+    <button class="fld-reveal-btn" data-reveal aria-expanded="false">Which kind?</button>
+    <p class="fld-answer" hidden><span class="fld-chip fld-chip-gen">Generative AI</span><br>
+    It creates new text. Under the hood it is also deep learning, machine learning and AI — all four at once.</p>
+  </div>
+</div>
+```
+
+## The map
+
+These are not four rival technologies. They nest inside each other, like Russian dolls — with one twist at the centre. Tap a layer:
+
+```{=html}
+<div class="fld-map" role="img" aria-label="Nested diagram: artificial intelligence contains machine learning, which contains deep learning, which mostly contains generative AI.">
+  <!-- Rings are siblings, positioned against .fld-map: nesting them in the
+       DOM would stack each ring's inset on top of its parent's. -->
+  <div class="fld-ring fld-ring-ai" data-field="ai">
+    <span class="fld-ring-label">Artificial intelligence</span>
+    <span class="fld-ring-eg">chess programs, expert systems</span>
+  </div>
+  <div class="fld-ring fld-ring-ml" data-field="ml">
+    <span class="fld-ring-label">Machine learning</span>
+    <span class="fld-ring-eg">spam filters, recommendations</span>
+  </div>
+  <div class="fld-ring fld-ring-dl" data-field="dl">
+    <span class="fld-ring-label">Deep learning</span>
+    <span class="fld-ring-eg">face unlock, transcription</span>
+  </div>
+  <div class="fld-ring fld-ring-gen" data-field="gen">
+    <span class="fld-ring-label">Generative AI</span>
+    <span class="fld-ring-eg">chatbots, image generators</span>
+  </div>
+</div>
+<div class="fld-map-btns" role="group" aria-label="Choose a field">
+  <button data-field-btn="ai" aria-pressed="false">AI</button>
+  <button data-field-btn="ml" aria-pressed="false">Machine learning</button>
+  <button data-field-btn="dl" aria-pressed="false">Deep learning</button>
+  <button data-field-btn="gen" aria-pressed="true">Generative AI</button>
+</div>
+<p class="fld-map-caption" id="fld-map-caption" aria-live="polite"></p>
+```
+
+
+## One job, four ways: "Is this a cat?"
+
+Follow one small job through all four fields.
+
+```{=html}
+<div class="fld-grid fld-grid-2">
+  <div class="fld-card fld-ai">
+    <p><span class="fld-chip fld-chip-ai">Classic AI · a rule-based system</span></p>
+    <div class="fld-flow" role="img" aria-label="Flowchart of hand-written rules: whiskers? yes. Pointy ears? yes. Long tail? not in this photo, so the verdict is: not a cat.">
+      <span class="fld-flow-box">Whiskers?</span>
+      <div class="fld-flow-arrow">↓ yes</div>
+      <span class="fld-flow-box">Pointy ears?</span>
+      <div class="fld-flow-arrow">↓ yes</div>
+      <span class="fld-flow-box">Long tail?</span>
+      <div class="fld-flow-arrow">↓ not in this photo</div>
+      <span class="fld-flow-box fld-flow-verdict">Verdict: not a cat ✗</span>
+    </div>
+    <p>The algorithm is a list of if–then rules, written by a human. So a human has to foresee every case — and it breaks on the first cat that doesn't match the list.</p>
+  </div>
+  <div class="fld-card fld-ml">
+    <p><span class="fld-chip fld-chip-ml">Machine learning · learn from examples</span></p>
+    <p>Humans pick a few clues — ear pointiness, weight — and label thousands of examples "cat" or "dog". The machine finds the pattern that separates them.</p>
+    <p>No rule says what a cat <em>is</em>. The machine just learns where cats tend to sit. Try it below.</p>
+    <svg class="fld-svg" viewBox="0 0 320 196" role="img" aria-label="A decision tree the machine learned: ear pointiness above 0.6? If no, dog. If yes, weight under 6 kilos? If yes, cat; if no, dog.">
+      <line x1="160" y1="34" x2="80" y2="78" stroke="#5f7d4f" stroke-width="2"/>
+      <line x1="160" y1="34" x2="240" y2="78" stroke="#5f7d4f" stroke-width="2"/>
+      <line x1="80" y1="112" x2="45" y2="150" stroke="#5f7d4f" stroke-width="2"/>
+      <line x1="80" y1="112" x2="125" y2="150" stroke="#5f7d4f" stroke-width="2"/>
+      <rect x="78" y="4" width="164" height="32" rx="8" fill="#fffdf9" stroke="#5f7d4f" stroke-width="2"/>
+      <text x="160" y="25" text-anchor="middle" font-size="14" font-weight="600" fill="#33291f">Ear pointiness &gt; 0.6?</text>
+      <text x="104" y="58" font-size="12" fill="#6f6152">yes</text>
+      <text x="212" y="58" font-size="12" fill="#6f6152">no</text>
+      <rect x="8" y="78" width="144" height="34" rx="8" fill="#fffdf9" stroke="#5f7d4f" stroke-width="2"/>
+      <text x="80" y="100" text-anchor="middle" font-size="14" font-weight="600" fill="#33291f">Weight &lt; 6 kg?</text>
+      <rect x="196" y="78" width="88" height="34" rx="8" fill="#e7eeda" stroke="#5f7d4f" stroke-width="2"/>
+      <text x="240" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#33291f">dog</text>
+      <text x="48" y="136" font-size="12" fill="#6f6152">yes</text>
+      <text x="108" y="136" font-size="12" fill="#6f6152">no</text>
+      <rect x="8" y="150" width="74" height="34" rx="8" fill="#5f7d4f"/>
+      <text x="45" y="172" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">cat</text>
+      <rect x="92" y="150" width="74" height="34" rx="8" fill="#e7eeda" stroke="#5f7d4f" stroke-width="2"/>
+      <text x="129" y="172" text-anchor="middle" font-size="14" font-weight="700" fill="#33291f">dog</text>
+    </svg>
+    <p><strong>Same idea, different shape:</strong> a <em>decision tree</em> learns its own yes/no questions instead of a boundary. The questions look like rules — but nobody wrote them; the machine chose them from the examples.</p>
+  </div>
+  <div class="fld-card fld-dl">
+    <p><span class="fld-chip fld-chip-dl">Deep learning · a neural network (MLP)</span></p>
+    <svg class="fld-svg" viewBox="0 0 320 210" role="img" aria-label="A multilayer perceptron: pixel values enter on the left, pass through two hidden layers of neurons connected by learned weights, and exit as scores for cat and dog."><line x1="45" y1="45" x2="125" y2="30" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="45" x2="125" y2="65" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="45" x2="125" y2="100" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="45" x2="125" y2="135" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="45" x2="125" y2="170" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="85" x2="125" y2="30" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="85" x2="125" y2="65" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="85" x2="125" y2="100" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="85" x2="125" y2="135" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="85" x2="125" y2="170" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="125" x2="125" y2="30" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="125" x2="125" y2="65" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="125" x2="125" y2="100" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="125" x2="125" y2="135" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="125" x2="125" y2="170" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="165" x2="125" y2="30" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="165" x2="125" y2="65" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="165" x2="125" y2="100" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="165" x2="125" y2="135" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="45" y1="165" x2="125" y2="170" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="30" x2="205" y2="45" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="30" x2="205" y2="85" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="30" x2="205" y2="125" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="30" x2="205" y2="165" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="65" x2="205" y2="45" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="65" x2="205" y2="85" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="65" x2="205" y2="125" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="65" x2="205" y2="165" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="100" x2="205" y2="45" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="100" x2="205" y2="85" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="100" x2="205" y2="125" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="100" x2="205" y2="165" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="135" x2="205" y2="45" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="135" x2="205" y2="85" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="135" x2="205" y2="125" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="135" x2="205" y2="165" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="170" x2="205" y2="45" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="170" x2="205" y2="85" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="170" x2="205" y2="125" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="125" y1="170" x2="205" y2="165" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="205" y1="45" x2="282" y2="75" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="205" y1="45" x2="282" y2="135" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="205" y1="85" x2="282" y2="75" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="205" y1="85" x2="282" y2="135" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="205" y1="125" x2="282" y2="75" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="205" y1="125" x2="282" y2="135" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="205" y1="165" x2="282" y2="75" stroke="#2f6f7e" stroke-opacity="0.18"/><line x1="205" y1="165" x2="282" y2="135" stroke="#2f6f7e" stroke-opacity="0.18"/><circle cx="45" cy="45" r="11" fill="#ddebee" stroke="#2f6f7e" stroke-width="2"/><circle cx="45" cy="85" r="11" fill="#ddebee" stroke="#2f6f7e" stroke-width="2"/><circle cx="45" cy="125" r="11" fill="#ddebee" stroke="#2f6f7e" stroke-width="2"/><circle cx="45" cy="165" r="11" fill="#ddebee" stroke="#2f6f7e" stroke-width="2"/><circle cx="125" cy="30" r="11" fill="#b9d6dd" stroke="#2f6f7e" stroke-width="2"/><circle cx="125" cy="65" r="11" fill="#b9d6dd" stroke="#2f6f7e" stroke-width="2"/><circle cx="125" cy="100" r="11" fill="#b9d6dd" stroke="#2f6f7e" stroke-width="2"/><circle cx="125" cy="135" r="11" fill="#b9d6dd" stroke="#2f6f7e" stroke-width="2"/><circle cx="125" cy="170" r="11" fill="#b9d6dd" stroke="#2f6f7e" stroke-width="2"/><circle cx="205" cy="45" r="11" fill="#7fb0bc" stroke="#2f6f7e" stroke-width="2"/><circle cx="205" cy="85" r="11" fill="#7fb0bc" stroke="#2f6f7e" stroke-width="2"/><circle cx="205" cy="125" r="11" fill="#7fb0bc" stroke="#2f6f7e" stroke-width="2"/><circle cx="205" cy="165" r="11" fill="#7fb0bc" stroke="#2f6f7e" stroke-width="2"/><circle cx="282" cy="75" r="11" fill="#2f6f7e" stroke="#2f6f7e" stroke-width="2"/><circle cx="282" cy="135" r="11" fill="#2f6f7e" stroke="#2f6f7e" stroke-width="2"/><text x="45" y="200" text-anchor="middle" font-size="12" fill="#6f6152">pixels in</text><text x="165" y="200" text-anchor="middle" font-size="12" fill="#6f6152">hidden layers</text><text x="282" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#33291f">cat 92%</text><text x="282" y="122" text-anchor="middle" font-size="13" fill="#6f6152">dog 8%</text></svg>
+    <p>This is a <em>multilayer perceptron</em> (MLP), the simplest neural network: numbers flow left to right through layers of neurons, and every connection has a weight the machine adjusted during training. Nobody picks clues — raw pixels go in, and the layers build up their own: edges first, then ears, then faces. It needs far more examples, and far more computing.</p>
+  </div>
+  <div class="fld-card fld-gen">
+    <p><span class="fld-chip fld-chip-gen">Generative AI · an LLM writes the answer</span></p>
+    <div class="fld-prompt">
+      <span class="fld-prompt-label">Prompt</span>
+      [photo of the animal] Is this a cat? Answer in one sentence.
+    </div>
+    <p style="margin-bottom:0.2rem"><strong>Output, one token at a time:</strong></p>
+    <div class="fld-tokens" id="fld-tokens" aria-live="polite"></div>
+    <div class="fld-cands" id="fld-cands" aria-label="Candidate next tokens with their probabilities"></div>
+    <button class="fld-reveal-btn" id="fld-gen-btn">Generate next token</button>
+    <p style="margin-top:0.7rem">An LLM never outputs a label. At each step it scores every possible next token, picks one, and repeats — so the classification <em>emerges from generated text</em>: "Yes, it is a cat." Same learning machinery, pointed at creating.</p>
+  </div>
+</div>
+```
+
+### Try the machine-learning step
+
+Each dot is an animal. Green dots are cats, beige dots are dogs, and a red ring means the boundary sorts that animal wrong.
+
+{{< include _widget.qmd >}}
+
+Those two numbers — slope and intercept — are the whole "model", and finding their best values is the learning. (Machine learning usually calls them a *weight* and a *bias*: same idea, and the MLP above has thousands of them.) Real systems adjust millions of such numbers, but the idea is the same: learn the boundary, don't write it. The decision tree in the card above learned from the same kind of examples, but its model is a set of questions instead of a line — easier to read, and a reminder that "machine learning" is a family of algorithms, not one.
+
+## The cheat-sheet
+
+What changes at each step is mostly *who does the work* — and how much data it takes.
+
+```{=html}
+<div class="fld-scroll">
+<table class="fld-table">
+  <caption class="visually-hidden">Comparison of classic AI, machine learning, deep learning and generative AI</caption>
+  <thead><tr>
+    <th></th>
+    <th class="fld-th-ai">Classic AI</th>
+    <th class="fld-th-ml">Machine learning</th>
+    <th class="fld-th-dl">Deep learning</th>
+    <th class="fld-th-gen">Generative AI</th>
+  </tr></thead>
+  <tbody>
+    <tr><td>Human provides</td>
+      <td>The rules</td><td>Clues + labelled examples</td>
+      <td>Raw examples, in bulk</td><td>A prompt</td></tr>
+    <tr><td>Machine learns</td>
+      <td>Nothing — it follows orders</td><td>Where the boundary lies</td>
+      <td>The clues themselves</td><td>What plausible new content looks like</td></tr>
+    <tr><td>What comes out</td>
+      <td>A decision</td><td>A label or a number</td>
+      <td>A label or a number</td><td>New text, images, audio, code</td></tr>
+    <tr><td>Data needed</td>
+      <td class="fld-dots" aria-label="none">○○○○</td>
+      <td class="fld-dots" aria-label="some">●●○○</td>
+      <td class="fld-dots" aria-label="a lot">●●●○</td>
+      <td class="fld-dots" aria-label="an enormous amount">●●●●</td></tr>
+    <tr><td>Everyday example</td>
+      <td>Chess program</td><td>Spam filter</td>
+      <td>Face unlock</td><td>Chatbot, image generator</td></tr>
+  </tbody>
+</table>
+</div>
+```
+
+## Why now?
+
+None of these ideas is new. What changed is the fuel: data and computing power.
+
+```{=html}
+<div class="fld-timeline">
+  <div class="fld-event" style="border-top-color:#b7791f">
+    <div class="fld-year">1950s</div>
+    <p><strong>AI is born.</strong> Big dreams, hand-written rules, tiny computers.</p></div>
+  <div class="fld-event" style="border-top-color:#5f7d4f">
+    <div class="fld-year">1990s</div>
+    <p><strong>Machine learning takes over.</strong> Learning from data beats writing rules.</p></div>
+  <div class="fld-event" style="border-top-color:#2f6f7e">
+    <div class="fld-year">2012</div>
+    <p><strong>Deep learning breaks through</strong> at image recognition (AlexNet), thanks to graphics chips and big photo datasets.</p></div>
+  <div class="fld-event" style="border-top-color:#2f6f7e">
+    <div class="fld-year">2017</div>
+    <p><strong>The transformer</strong> arrives — the design behind today's language models.</p></div>
+  <div class="fld-event" style="border-top-color:#c4582b">
+    <div class="fld-year">2022</div>
+    <p><strong>ChatGPT</strong> puts generative AI in everyone's pocket.</p></div>
+</div>
+```
+
+```{=html}
+<script>
+(function () {
+  // Tap-to-reveal cards (hook)
+  document.querySelectorAll("[data-reveal]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var answer = btn.parentElement.querySelector(".fld-answer");
+      var open = answer.hidden;
+      answer.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "Hide" : (btn.textContent === "Hide" ? "Reveal" : btn.textContent);
+      if (!open && btn.textContent === "Hide") btn.textContent = "Reveal";
+    });
+  });
+
+  // The nested map
+  var captions = {
+    ai: "<strong>Artificial intelligence</strong> — the whole field, since the 1950s. The outer ring is AI without learning: hand-written rules, search (chess, route planning), logic and expert systems.",
+    ml: "<strong>Machine learning</strong> — instead of writing rules, show the machine examples and let it learn the pattern. Spam filters and recommendations live here.",
+    dl: "<strong>Deep learning</strong> — machine learning with large neural networks of many layers, which learn their own clues from raw data. Face unlock and transcription live here.",
+    gen: "<strong>Generative AI</strong> — defined by what comes out (new text, images, audio) rather than how it works. Mostly deep learning, hence the dashed border."
+  };
+  var caption = document.getElementById("fld-map-caption");
+  function select(field) {
+    caption.innerHTML = captions[field];
+    document.querySelectorAll(".fld-ring").forEach(function (ring) {
+      ring.classList.toggle("fld-active", ring.dataset.field === field);
+    });
+    document.querySelectorAll("[data-field-btn]").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.fieldBtn === field));
+    });
+  }
+  document.querySelectorAll("[data-field-btn]").forEach(function (btn) {
+    btn.addEventListener("click", function () { select(btn.dataset.fieldBtn); });
+  });
+  document.querySelectorAll(".fld-ring").forEach(function (ring) {
+    ring.addEventListener("click", function (event) {
+      event.stopPropagation();
+      select(ring.dataset.field);
+    });
+    ring.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        select(ring.dataset.field);
+      }
+    });
+  });
+  select("gen");
+
+  // LLM token-by-token generation (generative AI card)
+  var steps = [
+    [["Yes", 88], ["No", 8], ["Maybe", 4]],
+    [[",", 62], [".", 30], ["!", 8]],
+    [["it", 71], ["this", 19], ["that", 10]],
+    [["is", 93], ["looks", 5], ["seems", 2]],
+    [["a", 90], ["the", 7], ["one", 3]],
+    [["cat", 86], ["dog", 9], ["fox", 5]],
+    [[".", 94], ["!", 4], ["…", 2]]
+  ];
+  var step = 0;
+  var tokensEl = document.getElementById("fld-tokens");
+  var candsEl = document.getElementById("fld-cands");
+  var genBtn = document.getElementById("fld-gen-btn");
+  function showCands() {
+    if (step >= steps.length) {
+      candsEl.innerHTML = "<em>Done — the classification was generated, token by token.</em>";
+      genBtn.textContent = "Start again";
+      return;
+    }
+    candsEl.innerHTML = steps[step].map(function (c) {
+      return '<div class="fld-cand"><span class="fld-cand-name">' + c[0] + '</span>' +
+        '<span class="fld-cand-bar" style="width:' + (c[1] * 0.55) + '%"></span>' +
+        '<span class="fld-cand-pct">' + c[1] + '%</span></div>';
+    }).join("");
+    genBtn.textContent = "Generate next token";
+  }
+  genBtn.addEventListener("click", function () {
+    if (step >= steps.length) {
+      step = 0;
+      tokensEl.innerHTML = "";
+    } else {
+      var tok = document.createElement("span");
+      tok.className = "fld-token";
+      tok.textContent = steps[step][0][0];
+      tokensEl.appendChild(tok);
+      step += 1;
+    }
+    showCands();
+  });
+  showCands();
+
+})();
+</script>
+```
